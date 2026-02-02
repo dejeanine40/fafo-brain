@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "264289138650",
+    "project_id": "the-real-54c90",
+    "storage_bucket": "the-real-54c90.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264289138650:android:3ca28158da1a0faa2472e3",
+        "android_client_info": {
+          "package_name": "com.example.fafo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "264289138650-ukbu3gnea0sqn56d8vuj08ce43oljmb0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAikvM61_0F3qLg8D7pduYD-7VwN227vCo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264289138650-ukbu3gnea0sqn56d8vuj08ce43oljmb0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "264289138650-o1ojtiadlhsaqnhkcch80qhvqhi40m2p.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.fafo"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
