@@ -1,67 +1,19 @@
 {
-  "flutter": {
-    "platforms": {
-      "android": {
-        "default": {
-          "projectId": "the-real-54c90",
-          "appId": "1:264289138650:android:3ca28158da1a0faa2472e3",
-          "fileOutput": "android/app/google-services.json"
-        }
-      },
-      "ios": {
-        "default": {
-          "projectId": "the-real-54c90",
-          "appId": "1:264289138650:ios:e2ffee3ce3fbfff62472e3",
-          "uploadDebugSymbols": false,
-          "fileOutput": "ios/Runner/GoogleService-Info.plist"
-        }
-      },
-      "macos": {
-        "default": {
-          "projectId": "the-real-54c90",
-          "appId": "1:264289138650:ios:e2ffee3ce3fbfff62472e3",
-          "uploadDebugSymbols": false,
-          "fileOutput": "macos/Runner/GoogleService-Info.plist"
-        }
-      },
-      "dart": {
-        "lib/firebase_options.dart": {
-          "projectId": "the-real-54c90",
-          "configurations": {
-            "android": "1:264289138650:android:3ca28158da1a0faa2472e3",
-            "ios": "1:264289138650:ios:e2ffee3ce3fbfff62472e3",
-            "macos": "1:264289138650:ios:e2ffee3ce3fbfff62472e3",
-            "web": "1:264289138650:web:7ed03c3baefea1f92472e3",
-            "windows": "1:264289138650:web:7ed03c3baefea1f92472e3"
-          }
-        }
-      }
-    }
+  "functions": {
+    "source": "fafo_brain"
   },
-  "functions": [
-    {
-      "codebase": "default",
-      "disallowLegacyRuntimeConfig": true,
-      "ignore": [
-        "node_modules",
-        ".git",
-        "firebase-debug.log",
-        "firebase-debug.*.log",
-        "*.local"
-      ],
-      "source": "functions"
-    },
-    {
-      "source": "fafo_brain",
-      "codebase": "fafo_brain",
-      "disallowLegacyRuntimeConfig": true,
-      "ignore": [
-        "node_modules",
-        ".git",
-        "firebase-debug.log",
-        "firebase-debug.*.log",
-        "*.local"
-      ]
-    }
-  ]
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
 }

@@ -1,5 +1,7 @@
 {
   "projects": {
     "default": "the-real-54c90"
-  }
+  },
+  "targets": {},
+  "etags": {}
 }
