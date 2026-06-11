@@ -1,5 +1,5 @@
 name: fafo
-description: "A new Flutter project."
+description: "FAFO Architect — an AI-powered legal self-help war room."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -42,6 +42,7 @@ dependencies:
   firebase_ui_auth: ^3.0.1
   firebase_ui_oauth_google: ^2.0.1
   firebase_ai: ^3.8.0
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

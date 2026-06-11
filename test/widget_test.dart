@@ -1,30 +1,34 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// Widget tests for the shared FAFO UI components. These don't require
+// Firebase, so they can run anywhere `flutter test` runs.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fafo/main.dart';
+import 'package:fafo/fafo_widgets.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('FafoSisterMessage shows its text', (WidgetTester tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: FafoSisterMessage(text: 'We got this, sis.'),
+      ),
+    ));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('We got this, sis.'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('FafoActionBox lists every step', (WidgetTester tester) async {
+    const steps = ['Find your contract.', 'Take photos.', 'Write a timeline.'];
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: FafoActionBox(steps: steps),
+      ),
+    ));
+
+    expect(find.text('DO THIS NEXT'), findsOneWidget);
+    for (final step in steps) {
+      expect(find.text(step), findsOneWidget);
+    }
   });
 }

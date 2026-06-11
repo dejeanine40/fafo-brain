@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.nimport 'package:firebase_ui_auth/void firebase_ui_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
+import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'firebase_options.dart';
 import 'fafo_widgets.dart';
+import 'services/strategy_service.dart';
 import 'strategy_screen.dart';
 import 'my_cases_screen.dart';
 
@@ -47,10 +49,13 @@ class AuthGate extends StatelessWidget {
         }
         return SignInScreen(
           providers: [
+            EmailAuthProvider(),
             GoogleProvider(
+                // On Android the client id comes from google-services.json,
+                // so an empty string here is fine.
                 clientId: kIsWeb
                     ? DefaultFirebaseOptions.currentPlatform.appId
-                    : DefaultFirebaseOptions.currentPlatform.iosClientId!),
+                    : DefaultFirebaseOptions.currentPlatform.iosClientId ?? ''),
           ],
         );
       },
@@ -87,6 +92,31 @@ class DashboardPage extends StatelessWidget {
   void _startAgent(BuildContext context, String agentId, String title) {
     final locationController = TextEditingController();
     final descriptionController = TextEditingController();
+    final isRepo = agentId == 'illegal_repo';
+
+    final sisterIntro = isRepo
+        ? "I know your heart dropped when you saw that empty space where your car was. It’s a violation of your peace, and it makes sense that you’re feeling angry and overwhelmed right now. But listen to me: the banks have rules they have to follow, and if they cut corners, we're going to use that to get your leverage back."
+        : "Take a breath. Whatever they hit you with, there are rules they had to follow to do it — and if they cut corners, that becomes our leverage. Tell me what happened, and we'll build your strategy together.";
+
+    final keyQuestion = isRepo
+        ? "Let’s look for a 'Breach of Peace.' In plain English: Did the repo agent do anything aggressive or take the car from a private, locked space?"
+        : "In plain English: What happened, and what outcome do you want to walk away with?";
+
+    final descriptionLabel = isRepo
+        ? "Where was the car parked? (e.g. My driveway, a closed garage, Walmart lot)"
+        : "Describe what happened in your own words";
+
+    final firstSteps = isRepo
+        ? const [
+            "Find your original contract (we need to check the 'Default' clause).",
+            "Don't call the bank yet—they will try to record you saying something they can use later.",
+            "Take a photo of the area where the car was taken, especially if there are broken locks or gate damage."
+          ]
+        : const [
+            "Gather every letter, notice, or contract they've sent you—dates matter.",
+            "Don't call the other side yet—anything you say can be used against you later.",
+            "Write down a timeline of events while it's still fresh in your memory."
+          ];
 
     showModalBottomSheet(
       context: context,
@@ -109,13 +139,11 @@ class DashboardPage extends StatelessWidget {
               const Divider(color: Colors.amber),
               const SizedBox(height: 20),
               
-              const FafoSisterMessage(
-                text: "I know your heart dropped when you saw that empty space where your car was. It’s a violation of your peace, and it makes sense that you’re feeling angry and overwhelmed right now. But listen to me: the banks have rules they have to follow, and if they cut corners, we're going to use that to get your leverage back.",
-              ),
+              FafoSisterMessage(text: sisterIntro),
 
-              const Text(
-                "Let’s look for a 'Breach of Peace.' In plain English: Did the repo agent do anything aggressive or take the car from a private, locked space?",
-                style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500),
+              Text(
+                keyQuestion,
+                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w500),
               ),
               
               const SizedBox(height: 20),
@@ -126,7 +154,7 @@ class DashboardPage extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: "Location / County",
                   labelStyle: const TextStyle(color: Colors.white54),
-                  enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Colors.white24)),
+                  enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -134,21 +162,15 @@ class DashboardPage extends StatelessWidget {
                 controller: descriptionController,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  labelText: "Where was the car parked? (e.g. My driveway, a closed garage, Walmart lot)",
+                  labelText: descriptionLabel,
                   labelStyle: const TextStyle(color: Colors.white54),
-                  enabledBorder: OutlineInputBorder(borderSide: const BorderSide(color: Colors.white24)),
+                  enabledBorder: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
                 ),
               ),
-              
+
               const SizedBox(height: 30),
-              
-              const FafoActionBox(
-                steps: [
-                  "Find your original contract (we need to check the 'Default' clause).",
-                  "Don't call the bank yet—they will try to record you saying something they can use later.",
-                  "Take a photo of the area where the car was taken, especially if there are broken locks or gate damage."
-                ],
-              ),
+
+              FafoActionBox(steps: firstSteps),
               
               const SizedBox(height: 30),
               
@@ -161,6 +183,7 @@ class DashboardPage extends StatelessWidget {
                       if (locationController.text.isNotEmpty && descriptionController.text.isNotEmpty) {
                         final newCase = await FirebaseFirestore.instance.collection('cases').add({
                           'agentId': agentId,
+                          'userId': FirebaseAuth.instance.currentUser?.uid,
                           'data': {
                             'location': locationController.text,
                             'description': descriptionController.text,
@@ -168,6 +191,15 @@ class DashboardPage extends StatelessWidget {
                           'status': 'Processing',
                           'timestamp': FieldValue.serverTimestamp(),
                         });
+                        // Fire-and-forget: writes ai_strategy back to the case
+                        // doc, which StrategyScreen is streaming.
+                        StrategyService.generateStrategy(
+                          caseId: newCase.id,
+                          agentTitle: title,
+                          location: locationController.text,
+                          description: descriptionController.text,
+                        );
+                        if (!context.mounted) return;
                         Navigator.pop(context); // Close the modal
                         Navigator.push(
                           context,
@@ -234,8 +266,8 @@ class DashboardPage extends StatelessWidget {
               child: GridView.builder(
                 padding: const EdgeInsets.all(16),
                 itemCount: legalAgents.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 5,
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 170,
                   mainAxisSpacing: 15,
                   crossAxisSpacing: 15,
                   childAspectRatio: 1.0,

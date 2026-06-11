@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'strategy_screen.dart';
 import 'package:intl/intl.dart';
@@ -16,7 +17,8 @@ class MyCasesScreen extends StatelessWidget {
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection('cases')
-            .orderBy('timestamp', descending: true)
+            .where('userId',
+                isEqualTo: FirebaseAuth.instance.currentUser?.uid)
             .snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -29,7 +31,17 @@ class MyCasesScreen extends StatelessWidget {
             return const Center(child: Text("You have no active battles.", style: TextStyle(color: Colors.white70)));
           }
 
-          final cases = snapshot.data!.docs;
+          // Sort newest first on the client so the query doesn't require a
+          // composite Firestore index. Docs with a pending server timestamp
+          // are the most recent, so they sort to the top.
+          final cases = snapshot.data!.docs.toList()
+            ..sort((a, b) {
+              final ta = (a.data() as Map<String, dynamic>)['timestamp'] as Timestamp?;
+              final tb = (b.data() as Map<String, dynamic>)['timestamp'] as Timestamp?;
+              if (ta == null) return tb == null ? 0 : -1;
+              if (tb == null) return 1;
+              return tb.compareTo(ta);
+            });
 
           return ListView.builder(
             itemCount: cases.length,
@@ -56,8 +68,8 @@ class MyCasesScreen extends StatelessWidget {
                     style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    "Status: \$status\\n\$formattedDate",
-                    style: TextStyle(color: Colors.white70),
+                    "Status: $status\n$formattedDate",
+                    style: const TextStyle(color: Colors.white70),
                   ),
                   isThreeLine: true,
                   trailing: const Icon(Icons.arrow_forward_ios, color: Colors.amber, size: 16),
